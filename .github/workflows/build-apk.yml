@@ -1,0 +1,52 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the Flutter project folder
+        run: |
+          d=$(dirname "$(find . -name pubspec.yaml -not -path '*/.*' | head -n 1)")
+          echo "Project folder: $d"
+          echo "APP_DIR=$d" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Android project if missing
+        working-directory: ${{ env.APP_DIR }}
+        run: '[ -d android ] || flutter create . --org com.student --project-name supabase_registration --platforms=android'
+
+      - name: Internet permission and app name
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          f=android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' $f || sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' $f
+          sed -i 's|android:label="[^"]*"|android:label="Supabase Auth"|' $f
+
+      - name: Get packages
+        working-directory: ${{ env.APP_DIR }}
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: ${{ env.APP_DIR }}
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: ${{ env.APP_DIR }}/build/app/outputs/flutter-apk/app-release.apk

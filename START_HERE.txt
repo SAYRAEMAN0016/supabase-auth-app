@@ -1,0 +1,10 @@
+MAT LAB ASS 2 - Supabase Registration & Login
+=============================================
+1. Extract the zip.
+2. Open supabase_registration\lib\config.dart and paste your Project URL and Publishable key.
+   (Supabase Dashboard > your project > Connect button, or Project Settings > API Keys)
+3. Supabase Dashboard > Authentication:
+     Sign In / Providers > Email: enabled, "Confirm email" ON
+     URL Configuration: Site URL = http://localhost:3000
+4. Double-click 1_SETUP_ONCE.bat   (first time only, needs internet)
+5. Double-click 2_RUN_APP.bat      (every time you run the app)
